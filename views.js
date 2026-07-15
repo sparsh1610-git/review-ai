@@ -37,6 +37,22 @@ a{color:var(--accent)} .mt{margin-top:16px}
 .topbar{display:flex;justify-content:space-between;align-items:center;padding:14px 4px;max-width:900px;margin:0 auto}
 pre.summary{white-space:pre-wrap;font-family:inherit;background:#faf7f2;border-radius:10px;padding:14px;font-size:.95rem;line-height:1.5}
 label{font-size:.85rem;color:var(--muted);display:block;margin:10px 0 4px}
+.tscroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -8px;padding:0 8px}
+.tscroll table{min-width:560px}
+.sub{overflow-wrap:anywhere}
+@media(max-width:520px){
+  .wrap{padding:14px 10px}
+  .card{padding:18px 14px;border-radius:14px}
+  h1{font-size:1.22rem}
+  .stars{gap:12px}
+  .star{font-size:2.9rem;padding:2px}
+  .grid{grid-template-columns:1fr 1fr;gap:9px}
+  .stat{padding:12px}
+  .stat .v{font-size:1.45rem}
+  .topbar{padding:12px 6px}
+  th,td{padding:8px 6px}
+  .btn{padding:15px}
+}
 `;
 
 function layout(title, body, { wide = false } = {}) {
@@ -228,25 +244,25 @@ function dashCafe(cafe, reviews, sends, stats, baseUrl) {
 <div class="card">
   <h2>Latest reviews</h2>
   ${reviews.length === 0 ? `<p class="sub">No reviews yet. Open the review page or scan the QR to test it.</p>` : `
-  <table><tr><th>Rating</th><th>Comment</th><th>Source</th><th>When</th></tr>
+  <div class="tscroll"><table><tr><th>Rating</th><th>Comment</th><th>Source</th><th>When</th></tr>
   ${reviews.slice(0, 50).map(r => `<tr>
     <td style="color:#F5B301;white-space:nowrap">${stars(r.rating)}</td>
     <td>${esc(r.comment || "—")}</td>
     <td>${esc(r.source)}</td>
     <td class="sub">${esc(String(r.created_at).slice(0, 16).replace("T", " "))}</td>
-  </tr>`).join("")}</table>`}
+  </tr>`).join("")}</table></div>`}
 </div>
 
 <div class="card">
   <h2>WhatsApp send log</h2>
   ${sends.length === 0 ? `<p class="sub">No sends yet. Use the cashier page or the POS webhook.</p>` : `
-  <table><tr><th>Phone</th><th>Status</th><th>Detail</th><th>When</th></tr>
+  <div class="tscroll"><table><tr><th>Phone</th><th>Status</th><th>Detail</th><th>When</th></tr>
   ${sends.map(s => `<tr>
     <td>${esc(s.phone)}</td>
     <td><span class="pill ${esc(s.status)}">${esc(s.status)}</span></td>
     <td class="sub">${esc((s.detail || "").slice(0, 120))}</td>
     <td class="sub">${esc(String(s.created_at).slice(0, 16).replace("T", " "))}</td>
-  </tr>`).join("")}</table>`}
+  </tr>`).join("")}</table></div>`}
 </div>
 
 <script>
