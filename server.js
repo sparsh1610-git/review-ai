@@ -139,8 +139,25 @@ const server = http.createServer(async (req, res) => {
       return json(res, 200, result);
     }
 
-    // health check for hosting platforms
-    if (path === "/healthz") return json(res, 200, { ok: true, live: store.live });
+    // health check for hosting platforms (+ live DB diagnostic)
+    if (path === "/healthz") {
+      const out = { ok: true, live: store.live };
+      if (store.live) {
+        out.supabase_host = String(process.env.SUPABASE_URL || "")
+          .replace(/^https?:\/\//, "").split("/")[0];
+        out.key_prefix = String(process.env.SUPABASE_SERVICE_KEY || "").slice(0, 10);
+        out.key_length = String(process.env.SUPABASE_SERVICE_KEY || "").length;
+        try {
+          await store.listCafes();
+          out.db = "ok";
+        } catch (e) {
+          out.db = "ERROR";
+          out.detail = String(e.message).slice(0, 300);
+          if (e.cause) out.cause = String(e.cause.code || e.cause.message || e.cause).slice(0, 200);
+        }
+      }
+      return json(res, 200, out);
+    }
 
     return html(res, 404, views.notFound());
   } catch (e) {
