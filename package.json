@@ -1,0 +1,8 @@
+{
+  "name": "review-ai",
+  "version": "0.1.0",
+  "description": "Automated review collection, insights & SOP generation for cafes and restaurants",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" }
+}
